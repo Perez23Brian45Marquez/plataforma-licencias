@@ -47,7 +47,14 @@ class DatabaseSeeder extends Seeder
                     'estado' => $estado,
                     'fecha_solicitud' => $fechaSolicitud,
                     'fecha_resolucion' => in_array($estado, ['aprobada', 'rechazada']) ? fake()->dateTimeBetween($fechaSolicitud, 'now'): null,
-                    'motivo_rechazo' => $estado === 'rechazada' ? fake()->sentence() : null,
+                    
+                    'motivo_rechazo' => $estado === 'rechazada' ? fake()->randomElement([
+                        'Documentación incompleta o ilegible.',
+                        'El justificativo presentado no corresponde al motivo declarado.',
+                        'Fecha de solicitud fuera del plazo permitido.',
+                        'No cumple con los requisitos establecidos para este tipo de licencia.',
+                        'Información inconsistente con el registro académico del estudiante.',
+                    ]) : null,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ];

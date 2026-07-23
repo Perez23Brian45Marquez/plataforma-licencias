@@ -29,7 +29,13 @@ class SolicitudFactory extends Factory
             'estado' => $estado,
             'fecha_solicitud' => $fechaSolicitud,
             'fecha_resolucion' => $estado === 'pendiente' ? null : fake()->dateTimeBetween($fechaSolicitud, 'now'),
-            'motivo_rechazo' => $estado === 'rechazada' ? fake()->sentence() : null,
+            'motivo_rechazo' => $estado === 'rechazada' ? fake()->randomElement([
+                'Documentación incompleta o ilegible.',
+                'El justificativo presentado no corresponde al motivo declarado.',
+                'Fecha de solicitud fuera del plazo permitido.',
+                'No cumple con los requisitos establecidos para este tipo de licencia.',
+                'Información inconsistente con el registro académico del estudiante.',
+            ]) : null,
         ];
     }
 }
