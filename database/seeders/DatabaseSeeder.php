@@ -8,6 +8,7 @@ use Illuminate\Database\Seeder;
 use App\Models\TipoLicencia;
 use App\Models\Solicitud;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -22,9 +23,28 @@ class DatabaseSeeder extends Seeder
 
         $totalSolicitudes = 500000; // sube esto a 500000 cuando quieras escalar
 
-        $admin = User::factory()->administrador()->create(['email' => 'admin@plataforma.test']);
-        $revisores = User::factory()->revisor()->count(30)->create();
-        $estudiantes = User::factory()->count(3000)->create();
+        $admin = User::factory()->administrador()->create([
+            'name' => 'Administrador Sistema',
+            'email' => 'admin@plataforma.test',
+            'password' => Hash::make('password123'),
+        ]);
+
+        $revisorPrincipal = User::factory()->revisor()->create([
+            'name' => 'Revisor Demo',
+            'email' => 'revisor@plataforma.test',
+            'password' => Hash::make('password123'),
+        ]);
+
+        $revisores = User::factory()->revisor()->count(30)->create()->push($revisorPrincipal);
+
+        $estudianteDemo = User::factory()->create([
+        'name' => 'Estudiante Demo',
+        'email' => 'estudiante@plataforma.test',
+        'password' => Hash::make('password123'),
+        ]);
+
+        $estudiantes = User::factory()->count(2999)->create()->push($estudianteDemo);
+
         $tipos = TipoLicencia::factory()->count(5)->create();
 
 
