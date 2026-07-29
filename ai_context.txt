@@ -1,0 +1,222 @@
+<!-- ============================================================ -->
+<!-- bck-nd-hlpr Context Dump — Generated: 2026-07-28 17:30               -->
+<!-- Paste this file into ChatGPT / Claude for instant AI context -->
+<!-- ============================================================ -->
+
+<project_tree>
+plataforma-licencias/
+├── app/
+│   ├── Http/
+│   │   └── Controllers/
+│   │       └── Controller.php
+│   ├── Models/
+│   │   ├── HistorialEstado.php
+│   │   ├── Justificativo.php
+│   │   ├── Solicitud.php
+│   │   ├── TipoLicencia.php
+│   │   └── User.php
+│   └── Providers/
+│       └── AppServiceProvider.php
+├── config/
+│   ├── app.php
+│   ├── auth.php
+│   ├── cache.php
+│   ├── database.php
+│   ├── filesystems.php
+│   ├── logging.php
+│   ├── mail.php
+│   ├── queue.php
+│   ├── services.php
+│   └── session.php
+├── database/
+│   ├── factories/
+│   │   ├── HistorialEstadoFactory.php
+│   │   ├── JustificativoFactory.php
+│   │   ├── SolicitudFactory.php
+│   │   ├── TipoLicenciaFactory.php
+│   │   └── UserFactory.php
+│   ├── migrations/
+│   │   ├── 0001_01_01_000000_create_users_table.php
+│   │   ├── 0001_01_01_000001_create_cache_table.php
+│   │   ├── 0001_01_01_000002_create_jobs_table.php
+│   │   ├── 2026_07_23_031048_create_tipos_licencia_table.php
+│   │   ├── 2026_07_23_031120_create_revisor_tipo_licencia_table.php
+│   │   ├── 2026_07_23_031137_create_solicitudes_table.php
+│   │   ├── 2026_07_23_031148_create_justificativos_table.php
+│   │   └── 2026_07_23_031201_create_historial_estados_table.php
+│   ├── seeders/
+│   │   └── DatabaseSeeder.php
+│   └── .gitignore
+├── docs/
+│   └── index.html
+├── docs_laravel/
+│   └── index.html
+├── resources/
+│   ├── css/
+│   │   └── app.css
+│   ├── js/
+│   │   └── app.js
+│   └── views/
+│       └── welcome.blade.php
+├── routes/
+│   ├── console.php
+│   └── web.php
+├── tests/
+│   ├── Feature/
+│   │   └── ExampleTest.php
+│   ├── Unit/
+│   │   └── ExampleTest.php
+│   └── TestCase.php
+├── .editorconfig
+├── .env.example
+├── .gitattributes
+├── .gitignore
+├── .npmrc
+├── artisan
+├── composer.json
+├── package.json
+├── phpunit.xml
+├── README.md
+└── vite.config.js
+</project_tree>
+
+<architecture_uml>
+```mermaid
+classDiagram
+    namespace Root {
+      class Controller {
+      }
+      class HistorialEstado {
+        +$table
+        +$fillable
+        +solicitud()
+        +usuario()
+      }
+      class Justificativo {
+        +$table
+        +$fillable
+        +solicitud()
+      }
+      class Solicitud {
+        +$table
+        +$fillable
+        +estudiante()
+        +revisor()
+        +tipoLicencia()
+        +justificativos()
+        +historial()
+      }
+      class TipoLicencia {
+        +$table
+        +$fillable
+        +solicitudes()
+        +revisores()
+      }
+      class User {
+        +solicitudes()
+        +solicitudesRevisadas()
+        +tiposLicenciaAsignados()
+        +casts()
+      }
+      class AppServiceProvider {
+        +register()
+        +boot()
+      }
+      class HistorialEstadoFactory {
+        +definition()
+      }
+      class JustificativoFactory {
+        +definition()
+      }
+      class SolicitudFactory {
+        +definition()
+      }
+      class TipoLicenciaFactory {
+        +definition()
+      }
+      class UserFactory {
+        +$password
+        +definition()
+        +revisor()
+        +administrador()
+      }
+      class DatabaseSeeder {
+        +run()
+      }
+      class TestCase {
+      }
+      class ExampleTest {
+        +test_the_application_returns_a_successful_response()
+      }
+      class ExampleTest {
+        +test_that_true_is_true()
+      }
+    }
+    TestCase <|-- ExampleTest
+    TestCase <|-- ExampleTest
+    HistorialEstadoFactory ..> HistorialEstado : "generates"
+    JustificativoFactory ..> Justificativo : "generates"
+    SolicitudFactory ..> Solicitud : "generates"
+    TipoLicenciaFactory ..> TipoLicencia : "generates"
+    UserFactory ..> User : "generates"
+```
+</architecture_uml>
+
+<architecture_er>
+```mermaid
+erDiagram
+    HistorialEstado {
+        string solicitud_id
+        string user_id
+        string estado_anterior
+        string estado_nuevo
+        string comentario
+    }
+    Justificativo {
+        string solicitud_id
+        string nombre_archivo
+        string ruta
+        string mime_type
+        string tamano
+    }
+    Solicitud {
+        string user_id
+        string tipo_licencia_id
+        string revisor_id
+        string estado
+        string fecha_solicitud
+        string fecha_resolucion
+        string motivo_rechazo
+    }
+    TipoLicencia {
+        string nombre
+        string descripcion
+        string dias_estimados
+        string activo
+    }
+    User
+    HistorialEstado }o--|| Solicitud : "solicitud"
+    HistorialEstado }o--|| User : "usuario"
+    Justificativo }o--|| Solicitud : "solicitud"
+    Solicitud }o--|| User : "estudiante"
+    Solicitud }o--|| User : "revisor"
+    Solicitud }o--|| TipoLicencia : "tipoLicencia"
+    Solicitud ||--o{ Justificativo : "justificativos"
+    Solicitud ||--o{ HistorialEstado : "historial"
+    TipoLicencia ||--o{ Solicitud : "solicitudes"
+    TipoLicencia ||--o{ User : "revisores"
+    User ||--o{ Solicitud : "solicitudes"
+    User ||--o{ Solicitud : "solicitudesRevisadas"
+    User ||--o{ TipoLicencia : "tiposLicenciaAsignados"
+```
+</architecture_er>
+
+<core_files>
+<file path="resources/js/app.js">
+```javascript
+//
+
+```
+</file>
+
+</core_files>
