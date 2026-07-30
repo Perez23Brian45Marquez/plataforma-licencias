@@ -17,7 +17,7 @@ class AuthController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8'],
             'role' => ['required', 'in:estudiante,revisor,administrador'],
-            'codigo_estudiante' => ['nullable', 'string', 'max:255'],
+            'codigo_estudiante' => ['nullable', 'string', 'max:255', 'unique:users,codigo_estudiante'],
         ]);
 
         $user = User::create([
