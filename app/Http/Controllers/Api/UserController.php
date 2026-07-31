@@ -12,54 +12,58 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
-    $this->authorizeAdmin($request);
-    $query = User::query();
-    if ($request->has('role')) {
-        $query->where('role', $request->query('role'));
-    }
-    if ($request->has('q') && $request->query('q') !== '') {
-        $buscado = $request->query('q');
-        $query->where(function ($q) use ($buscado) {
-            $q->where('name', 'ilike', "%{$buscado}%")
-            ->orWhere('email', 'ilike', "%{$buscado}%");
-        });
-    }
-    return $query->with('tiposLicenciaAsignados')->orderBy('name')->paginate(20);
+        $this->authorizeAdmin($request);
+
+        $query = User::query();
+
+        if ($request->has('role')) {
+            $query->where('role', $request->query('role'));
+        }
+
+        if ($request->has('q') && $request->query('q') !== '') {
+            $buscado = $request->query('q');
+            $query->where(function ($q) use ($buscado) {
+                $q->where('name', 'like', "%{$buscado}%")
+                  ->orWhere('email', 'like', "%{$buscado}%");
+            });
+        }
+
+        return response()->json($query->with('tiposLicenciaAsignados')->orderBy('name')->paginate(20));
     }
 
     public function store(Request $request)
     {
-    $this->authorizeAdmin($request);
+        $this->authorizeAdmin($request);
 
-    $validated = $request->validate([
-        'name' => ['required', 'string', 'max:255'],
-        'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-        'password' => ['required', 'string', 'min:8'],
-        'role' => ['required', 'in:estudiante,revisor,administrador'],
-        'tipo_licencia_ids' => ['nullable', 'array'],
-        'tipo_licencia_ids.*' => ['exists:tipos_licencia,id'],
-    ]);
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8'],
+            'role' => ['required', 'in:estudiante,revisor,administrador'],
+            'tipo_licencia_ids' => ['nullable', 'array'],
+            'tipo_licencia_ids.*' => ['exists:tipos_licencia,id'],
+        ]);
 
-    $user = User::create([
-        'name' => $validated['name'],
-        'email' => $validated['email'],
-        'password' => Hash::make($validated['password']),
-        'role' => $validated['role'],
-        'codigo_estudiante' => $validated['role'] === 'estudiante' ? $this->generarCodigoEstudiante() : null,
-    ]);
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'role' => $validated['role'],
+            'codigo_estudiante' => $validated['role'] === 'estudiante' ? $this->generarCodigoEstudiante() : null,
+        ]);
 
-    if ($validated['role'] === 'revisor' && !empty($validated['tipo_licencia_ids'])) {
-        $user->tiposLicenciaAsignados()->sync($validated['tipo_licencia_ids']);
-    }
+        if ($validated['role'] === 'revisor' && !empty($validated['tipo_licencia_ids'])) {
+            $user->tiposLicenciaAsignados()->sync($validated['tipo_licencia_ids']);
+        }
 
-    return response()->json($user->load('tiposLicenciaAsignados'), 201);
+        return response()->json($user->load('tiposLicenciaAsignados'), 201);
     }
 
     public function show(Request $request, User $user)
     {
         $this->authorizeAdmin($request);
 
-        return $user->load('tiposLicenciaAsignados');
+        return response()->json($user->load('tiposLicenciaAsignados'));
     }
 
     public function update(Request $request, User $user)
@@ -89,7 +93,7 @@ class UserController extends Controller
     {
         $this->authorizeAdmin($request);
 
-        if ($user->id === $request->user()->id) {
+        if ((int)$user->id === (int)$request->user()->id) {
             abort(422, 'No puedes eliminar tu propia cuenta.');
         }
 
@@ -133,10 +137,10 @@ class UserController extends Controller
 
     private function generarCodigoEstudiante(): string
     {
-    do {
-        $codigo = 'EST-' . random_int(100000, 999999);
-    } while (User::where('codigo_estudiante', $codigo)->exists());
+        do {
+            $codigo = 'EST-' . random_int(100000, 999999);
+        } while (User::where('codigo_estudiante', $codigo)->exists());
 
-    return $codigo;
+        return $codigo;
     }
 }

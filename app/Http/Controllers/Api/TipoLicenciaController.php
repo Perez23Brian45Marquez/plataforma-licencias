@@ -5,12 +5,13 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\TipoLicencia;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class TipoLicenciaController extends Controller
 {
     public function index()
     {
-        return TipoLicencia::orderBy('nombre')->get();
+        return response()->json(TipoLicencia::orderBy('nombre')->get());
     }
 
     public function store(Request $request)
@@ -31,7 +32,7 @@ class TipoLicenciaController extends Controller
 
     public function show(TipoLicencia $tipoLicencia)
     {
-        return $tipoLicencia;
+        return response()->json($tipoLicencia);
     }
 
     public function update(Request $request, TipoLicencia $tipoLicencia)
@@ -39,7 +40,7 @@ class TipoLicenciaController extends Controller
         $this->authorizeAdmin($request);
 
         $validated = $request->validate([
-            'nombre' => ['sometimes', 'required', 'string', 'max:255', 'unique:tipos_licencia,nombre,' . $tipoLicencia->id],
+            'nombre' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('tipos_licencia', 'nombre')->ignore($tipoLicencia->id)],
             'descripcion' => ['nullable', 'string'],
             'dias_estimados' => ['sometimes', 'required', 'integer', 'min:1'],
             'activo' => ['boolean'],
@@ -52,15 +53,15 @@ class TipoLicenciaController extends Controller
 
     public function destroy(Request $request, TipoLicencia $tipoLicencia)
     {
-    $this->authorizeAdmin($request);
+        $this->authorizeAdmin($request);
 
-    if ($tipoLicencia->solicitudes()->exists()) {
-        abort(422, 'No se puede eliminar este tipo de licencia porque tiene solicitudes asociadas.');
-    }
+        if ($tipoLicencia->solicitudes()->exists()) {
+            abort(422, 'No se puede eliminar este tipo de licencia porque tiene solicitudes asociadas.');
+        }
 
-    $tipoLicencia->delete();
+        $tipoLicencia->delete();
 
-    return response()->json(null, 204);
+        return response()->json(null, 204);
     }
 
     private function authorizeAdmin(Request $request): void
@@ -70,4 +71,3 @@ class TipoLicenciaController extends Controller
         }
     }
 }
-
